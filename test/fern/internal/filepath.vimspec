@@ -209,6 +209,15 @@ Describe fern#internal#filepath
         Assert Equals(got, want)
       End
 
+      It takes a slash as a separator as well ('C:/Windows\System32' -> '/C:/Windows/System32')
+        let want = '/C:/Windows/System32'
+        Assert Equals(fern#internal#filepath#to_slash('C:/Windows/System32'), want)
+        Assert Equals(fern#internal#filepath#to_slash('C:/Windows\System32'), want)
+        Assert Equals(fern#internal#filepath#to_slash('C:/Windows/System32/'), want)
+        Assert Equals(fern#internal#filepath#to_slash('C:/'), '/C:')
+        Assert Equals(fern#internal#filepath#to_slash('Windows/System32'), 'Windows/System32')
+      End
+
       It removes duplicate baskslashes ('C:\Windows\\System32' -> '/C:/Windows/System32')
         let path = 'C:\Windows\\System32'
         let want = '/C:/Windows/System32'
@@ -325,6 +334,10 @@ Describe fern#internal#filepath
     End
 
     Describe #is_drive_root()
+      It returns 1 for 'C:/'
+        Assert True(fern#internal#filepath#is_drive_root('C:/'))
+      End
+
       It returns 1 for 'C:\'
         let path = 'C:\'
         Assert True(fern#internal#filepath#is_drive_root(path))
@@ -342,6 +355,15 @@ Describe fern#internal#filepath
     End
 
     Describe #is_absolute()
+      It returns 1 for 'C:/Windows/System32' and 'C:/'
+        Assert True(fern#internal#filepath#is_absolute('C:/Windows/System32'))
+        Assert True(fern#internal#filepath#is_absolute('C:/'))
+      End
+
+      It returns 0 for 'Windows/System32'
+        Assert False(fern#internal#filepath#is_absolute('Windows/System32'))
+      End
+
       It returns 1 for 'C:\Windows\System32'
         Assert True(fern#internal#filepath#is_absolute('C:\Windows\System32'))
       End
