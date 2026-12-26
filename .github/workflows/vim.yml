@@ -26,6 +26,9 @@ jobs:
           path: vim-themis
       - uses: rhysd/action-setup-vim@v1
         id: vim
+        env:
+          # The source of Vim 8.2 does not compile as C23, the default of gcc 15.
+          CFLAGS: -g -O2 -std=gnu17
         with:
           version: "${{ matrix.version }}"
       - name: Run tests

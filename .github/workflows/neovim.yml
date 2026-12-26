@@ -32,6 +32,9 @@ jobs:
       - name: Run tests
         env:
           THEMIS_VIM: ${{ steps.nvim.outputs.executable }}
+          # The defaults of themis, and a name for the first buffer: themis runs
+          # :visual, which fails on an unnamed buffer since Neovim 0.13.
+          THEMIS_ARGS: -e -s --cmd f/themis
           # XXX:
           # Overwrite %TMP% to point a correct temp directory.
           # Note that %TMP% only affects value of 'tempname()' in Windows.
