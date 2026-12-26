@@ -1,0 +1,22 @@
+Describe fern#util
+  Describe #expand()
+    It returns a URL with its slashes
+      Assert Equals(fern#util#expand('debug:///'), 'debug:///')
+      Assert Equals(fern#util#expand('debug:///deep/alpha'), 'debug:///deep/alpha')
+      Assert Equals(fern#util#expand('file:///C:/Users'), 'file:///C:/Users')
+    End
+
+    It expands an environment variable in a URL
+      let $FERN_TEST_EXPAND = 'deep/alpha'
+      try
+        Assert Equals(fern#util#expand('debug:///$FERN_TEST_EXPAND'), 'debug:///deep/alpha')
+      finally
+        unlet $FERN_TEST_EXPAND
+      endtry
+    End
+
+    It expands a home directory
+      Assert Equals(fern#util#expand('~'), expand('~'))
+    End
+  End
+End

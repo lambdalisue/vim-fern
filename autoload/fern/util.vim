@@ -47,13 +47,21 @@ if exists('+completeslash')
     let completeslash_saved = &completeslash
     try
       set completeslash&
-      return expand(a:expr)
+      return s:restore_url(a:expr, expand(a:expr))
     finally
       let &completeslash = completeslash_saved
     endtry
   endfunction
 else
   function! fern#util#expand(expr) abort
-    return expand(a:expr)
+    return s:restore_url(a:expr, expand(a:expr))
   endfunction
 endif
+
+" expand() of Neovim 0.13 or later on Windows replaces the slashes of a URL
+" with backslashes
+function! s:restore_url(expr, expanded) abort
+  return has('win32') && a:expr =~# '^[^:]\+://'
+        \ ? tr(a:expanded, '\', '/')
+        \ : a:expanded
+endfunction

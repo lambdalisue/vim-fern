@@ -340,7 +340,9 @@ Describe fern#internal#complete
       let arglead = fnameescape('-reveal=' . fnamemodify(test_dir, ':t') . pathsep)
       let cmdline = printf('Fern %s %s', fnameescape(base), arglead)
       let cursorpos = strlen(cmdline)
-      let want = map(['bar', 'baz', 'foo', 'qux'], { -> arglead . v:val })
+      " Candidates have the separator of the OS while the paths of Vim may not
+      let prefix = has('win32') ? tr(arglead, '/', '\') : arglead
+      let want = map(['bar', 'baz', 'foo', 'qux'], { -> prefix . v:val })
       let got = fern#internal#complete#reveal(arglead, cmdline, cursorpos)
       Assert Equals(got, want)
     End
@@ -351,7 +353,8 @@ Describe fern#internal#complete
       let arglead = fnameescape('-reveal=' . test_dir . pathsep)
       let cmdline = printf('Fern %s %s', fnameescape(base), arglead)
       let cursorpos = strlen(cmdline)
-      let want = map(['bar', 'baz', 'foo', 'qux'], { -> arglead . v:val })
+      let prefix = has('win32') ? tr(arglead, '/', '\') : arglead
+      let want = map(['bar', 'baz', 'foo', 'qux'], { -> prefix . v:val })
       let got = fern#internal#complete#reveal(arglead, cmdline, cursorpos)
       Assert Equals(got, want)
     End
@@ -362,11 +365,12 @@ Describe fern#internal#complete
       let arglead = '-reveal=..' . pathsep
       let cmdline = printf('Fern %s %s', fnameescape(base), arglead)
       let cursorpos = strlen(cmdline)
+      let prefix = has('win32') ? '-reveal=..\' : '-reveal=../'
       let want = [
-            \ '-reveal=..' . pathsep . 'bar',
-            \ '-reveal=..' . pathsep . 'baz',
+            \ prefix . 'bar',
+            \ prefix . 'baz',
             \ '-reveal=',
-            \ '-reveal=..' . pathsep . 'qux',
+            \ prefix . 'qux',
             \]
       let got = fern#internal#complete#reveal(arglead, cmdline, cursorpos)
       Assert Equals(got, want)
