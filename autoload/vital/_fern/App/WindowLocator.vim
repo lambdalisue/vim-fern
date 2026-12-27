@@ -36,14 +36,18 @@ function! s:score(winnr) abort
 endfunction
 
 function! s:list() abort
-  let nwinnr = winnr('$')
-  if nwinnr == 1
-    return 1
+  let windows = range(1, winnr('$'))
+  if exists('*nvim_win_get_config')
+    " A float must not become an eligible choice when the threshold drops.
+    call filter(windows, { _, w -> nvim_win_get_config(win_getid(w)).relative ==# '' })
+  endif
+  if len(windows) <= 1
+    return windows
   endif
   let threshold = s:get_threshold()
   while threshold > 0
     let ws = filter(
-          \ range(1, winnr('$')),
+          \ copy(windows),
           \ { -> s:score(v:val) >= threshold }
           \)
     if !empty(ws)
