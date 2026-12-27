@@ -19,4 +19,24 @@ Describe fern#internal#window
       Assert Equals(bufname(winbufnr(winnr)), 'foo3')
     End
   End
+
+  Describe locator
+    It excludes Neovim floats even when the only split has a fixed width
+      if !has('nvim')
+        Assert Skip('floating windows in the window list require Neovim')
+      endif
+      only
+      setlocal winfixwidth
+      let float = nvim_open_win(nvim_create_buf(v:false, v:true), v:false, {
+            \ 'relative': 'editor',
+            \ 'row': 0, 'col': 0, 'width': 1, 'height': 1,
+            \ })
+      try
+        Assert Equals(fern#internal#locator#list(), [winnr()])
+      finally
+        call nvim_win_close(float, v:true)
+        setlocal nowinfixwidth
+      endtry
+    End
+  End
 End
